@@ -1,0 +1,48 @@
+services:
+  cardano-node:
+    build: .
+    container_name: cardano-node-testnet
+    environment:
+      - CARDANO_NODE_SOCKET_PATH=/ipc/node.socket
+    volumes:
+      - node-ipc:/ipc
+      - db-testnet:/opt/cardano/db
+      - cardano-config:/opt/cardano/config
+    ports:
+      - 3002:3001
+    command: >
+      run
+      --config /opt/cardano/config/config.json
+      --topology /opt/cardano/config/topology.json
+      --database-path /opt/cardano/db
+      --socket-path /ipc/node.socket
+      --host-addr 0.0.0.0
+      --port 3001
+    restart: unless-stopped
+
+  cardano-wallet:
+    image: cardanofoundation/cardano-wallet:latest
+    container_name: cardano-wallet-testnet
+    depends_on:
+      - cardano-node
+    volumes:
+      - node-ipc:/ipc
+      - wallet-data-testnet:/wallet-db
+      - cardano-config:/opt/cardano/config:ro
+    ports:
+      - 8091:8090
+    command: >
+      serve
+      --testnet /opt/cardano/config/byron-genesis.json
+      --node-socket /ipc/node.socket
+      --database /wallet-db
+      --sync-tolerance 300s
+      --listen-address 0.0.0.0
+      --port 8090
+    restart: unless-stopped
+
+volumes:
+  node-ipc:
+  db-testnet:
+  wallet-data-testnet:
+  cardano-config:

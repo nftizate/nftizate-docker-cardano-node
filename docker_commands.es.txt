@@ -1,0 +1,106 @@
+NFTIZATE - DOCKER COMMANDS
+===========================
+
+Este fichero contiene comandos Docker útiles para la gestión de nodos Cardano
+(mainnet y testnet) y cardano-wallet.
+
+--------------------------------------------------
+PARAR CONTENEDORES
+--------------------------------------------------
+
+Parar contenedores sin eliminar recursos:
+docker stop cardano-wallet-network  cardano-node-network : cambia network por mainnet/testnet
+
+Parar y eliminar contenedores, redes y volúmenes definidos en compose:
+docker compose down -v
+
+
+--------------------------------------------------
+BORRAR TODO (NODE + WALLET)
+--------------------------------------------------
+
+ATENCIÓN: elimina TODOS los volúmenes Docker no utilizados.
+docker volume prune -f
+
+Borrar imágenes Docker específicas:
+docker rmi <IMAGE_ID>
+
+
+--------------------------------------------------
+BORRAR SOLO BASES DE DATOS DE CARDANO
+--------------------------------------------------
+
+docker volume rm db-testnet db-mainnet wallet-data
+
+
+--------------------------------------------------
+LISTAR VOLÚMENES DOCKER
+--------------------------------------------------
+
+docker volume ls
+
+
+--------------------------------------------------
+ARRANCAR SERVICIOS
+--------------------------------------------------
+
+Construir imágenes y arrancar contenedores: Entra en cdn-node-xxx y
+docker compose up -d --build
+
+
+--------------------------------------------------
+VERIFICAR ESTADO DE CONTENEDORES
+--------------------------------------------------
+
+Listar contenedores activos:
+docker ps
+
+Listar todos los contenedores:
+docker ps -a
+
+
+--------------------------------------------------
+VER LOGS
+--------------------------------------------------
+
+Cardano Node:
+docker logs -f cardano-node-mainnet
+docker logs -f cardano-node-testnet
+
+Cardano Wallet:
+docker logs -f cardano-wallet-mainnet
+docker logs -f cardano-wallet-testnet
+
+
+--------------------------------------------------
+VERIFICAR SOCKET IPC
+--------------------------------------------------
+
+docker exec -it cardano-node ls -l /ipc
+
+
+--------------------------------------------------
+CONSULTAR ESTADO DE SINCRONIZACIÓN
+--------------------------------------------------
+
+TESTNET:
+docker exec -it cardano-node-testnet cardano-cli query tip --testnet-magic 1
+
+Ejemplo de salida:
+{
+  "block": 47478,
+  "epoch": 6,
+  "era": "Mary",
+  "syncProgress": "2.38"
+}
+
+MAINNET:
+docker exec -it cardano-node-mainnet cardano-cli query tip --mainnet
+
+Ejemplo de salida:
+{
+  "block": 2933,
+  "epoch": 0,
+  "era": "Byron",
+  "syncProgress": "0.02"
+}

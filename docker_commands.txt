@@ -1,0 +1,96 @@
+
+NFTIZATE - DOCKER COMMANDS (EN)
+==============================
+
+This file contains useful Docker commands for managing Cardano nodes
+(mainnet and testnet) and cardano-wallet.
+
+--------------------------------------------------
+STOP CONTAINERS
+--------------------------------------------------
+
+Stop containers without removing resources:
+docker stop cardano-wallet cardano-node
+
+Stop and remove containers, networks and volumes defined in compose:
+docker compose down -v
+
+
+--------------------------------------------------
+DELETE EVERYTHING (NODE + WALLET)
+--------------------------------------------------
+
+WARNING: removes ALL unused Docker volumes.
+docker volume prune -f
+
+Remove specific Docker images:
+docker rmi <IMAGE_ID>
+
+
+--------------------------------------------------
+DELETE ONLY CARDANO DATABASES
+--------------------------------------------------
+
+docker volume rm db-testnet db-mainnet wallet-data
+
+
+--------------------------------------------------
+LIST DOCKER VOLUMES
+--------------------------------------------------
+
+docker volume ls
+
+
+--------------------------------------------------
+START SERVICES
+--------------------------------------------------
+
+Build images and start containers: go to cdn-node-xxx and
+docker compose up -d --build
+
+
+--------------------------------------------------
+CHECK CONTAINER STATUS
+--------------------------------------------------
+
+List running containers:
+docker ps
+
+List all containers:
+docker ps -a
+
+
+--------------------------------------------------
+VIEW LOGS
+--------------------------------------------------
+
+Cardano Node:
+docker logs -f cardano-node-mainnet
+docker logs -f cardano-node-testnet
+
+Cardano Wallet:
+docker logs -f cardano-wallet-mainnet
+docker logs -f cardano-wallet-testnet
+
+
+--------------------------------------------------
+CHECK IPC SOCKET
+--------------------------------------------------
+
+docker exec -it cardano-node ls -l /ipc
+
+
+--------------------------------------------------
+QUERY SYNC STATUS
+--------------------------------------------------
+
+TESTNET:
+docker exec -it cardano-node-testnet cardano-cli query tip --testnet-magic 1
+
+MAINNET:
+docker exec -it cardano-node-mainnet cardano-cli query tip --mainnet
+
+
+--------------------------------------------------
+END OF FILE
+--------------------------------------------------
