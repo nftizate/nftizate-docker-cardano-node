@@ -56,4 +56,4 @@ restore_volume "$CONFIG_VOLUME"   "$(latest_backup "$CONFIG_VOLUME")"
 echo "▶️ Arrancando contenedores..."
 docker compose up -d
 
-echo "✅ Restauración completada correctamente"
+echo "✅ Restauración TESTNET completada correctamente"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 echo "=== Estado térmico CPU + Cardano Node ==="
 echo
@@ -6,7 +6,12 @@ echo
 ############################
 # 1) TEMPERATURAS CPU
 ############################
-temps=$(sensors | awk '/Core [0-9]+:/ {gsub(/[+°C]/,"",$3); print $3}')
+if ! command -v sensors >/dev/null 2>&1; then
+  echo "ERROR: comando 'sensors' no disponible"
+  exit 1
+fi
+
+temps=$(sensors | awk '/Core [0-9]+:/ {gsub(/[+°C]/,"",$3); print $3}' || true)
 
 if [ -z "$temps" ]; then
   echo "ERROR: no se pudieron leer temperaturas CPU"
@@ -45,25 +50,44 @@ echo
 ############################
 # 2) SELECCIÓN DE RED
 ############################
-echo "Selecciona red Cardano:"
-echo "  1) mainnet"
-echo "  2) testnet"
-read -rp "Opción [1/2]: " net
+NET="${1:-}"
+
+if [ -z "$NET" ]; then
+  echo "Selecciona red Cardano:"
+  echo "  1) mainnet"
+  echo "  2) testnet"
+  read -rp "Opción [1/2]: " choice
+
+  case "$choice" in
+    1) NET="mainnet" ;;
+    2) NET="testnet" ;;
+    *)
+      echo "ERROR: opción no válida"
+      exit 1
+      ;;
+  esac
+fi
 
 echo
-echo "=== Cardano node tip ==="
+echo "=== Cardano node tip (${NET}) ==="
 
-case "$net" in
-  1|mainnet)
-    docker exec -it cardano-node-mainnet \
+# Detectar TTY para docker exec
+DOCKER_EXEC_OPTS=""
+if [ -t 1 ]; then
+  DOCKER_EXEC_OPTS="-t"
+fi
+
+case "$NET" in
+  mainnet)
+    docker exec ${DOCKER_EXEC_OPTS} cardano-node-mainnet \
       cardano-cli query tip --mainnet
     ;;
-  2|testnet)
-    docker exec -it cardano-node-testnet \
+  testnet)
+    docker exec ${DOCKER_EXEC_OPTS} cardano-node-testnet \
       cardano-cli query tip --testnet-magic 1
     ;;
   *)
-    echo "ERROR: opción no válida"
+    echo "ERROR: red no válida (usa mainnet o testnet)"
     exit 1
     ;;
 esac

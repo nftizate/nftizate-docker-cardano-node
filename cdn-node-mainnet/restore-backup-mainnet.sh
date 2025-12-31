@@ -12,13 +12,8 @@ NODE_IPC_VOLUME="${PROJECT_NAME}_node-ipc"
 WALLET_VOLUME="${PROJECT_NAME}_wallet-data-mainnet"
 CONFIG_VOLUME="${PROJECT_NAME}_cardano-config"
 
-# Mainnet DB es grande: mínimo 10 GB
-#MIN_DB_BACKUP_MB=10240
+MIN_DB_BACKUP_MB=10240
 
-MIN_DB_BACKUP_MB=1
-###############################
-# FUNCIONES
-###############################
 latest_backup () {
   ls -1 "${BACKUP_DIR}/${1}-"*.tar.gz 2>/dev/null | sort | tail -n 1
 }
@@ -62,7 +57,3 @@ echo "▶️ Arrancando contenedores..."
 docker compose up -d
 
 echo "✅ Restauración MAINNET completada correctamente"
-
-
-echo "🎉 Backup MAINNET completado correctamente"
-ls -lh "$BACKUP_DIR"

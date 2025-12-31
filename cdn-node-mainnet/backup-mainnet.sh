@@ -49,3 +49,5 @@ for VOLUME in "${VOLUMES[@]}"; do
   echo
 done
 
+echo "🎉 Backup MAINNET completado correctamente"
+ls -lh "$BACKUP_DIR"

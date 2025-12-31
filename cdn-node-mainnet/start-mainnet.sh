@@ -4,7 +4,7 @@ set -euo pipefail
 ### CONFIGURACIÓN
 PROJECT_NAME="cdn-node-mainnet"
 NODE_CONTAINER="cardano-node-mainnet"
-WAIT_SECONDS=40
+WAIT_SECONDS=60
 
 echo "========================================"
 echo " Cardano Mainnet - START"
