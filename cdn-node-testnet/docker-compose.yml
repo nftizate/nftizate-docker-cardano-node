@@ -1,0 +1,102 @@
+services:
+  cardano-node:
+    build: .
+    container_name: cardano-node-testnet
+<<<<<<< HEAD
+=======
+    profiles:
+      - sync
+      - production
+>>>>>>> 32c4f25 (Mejoras en gestion contenedor sync/production. Mejoras en limitación de acceso a recursos. Añadir Ognios.)
+    environment:
+      - CARDANO_NODE_SOCKET_PATH=/ipc/node.socket
+    volumes:
+      - node-ipc:/ipc
+      - db-testnet:/opt/cardano/db
+      - cardano-config:/opt/cardano/config
+    ports:
+      - 3002:3001
+    command: >
+      run
+      --config /opt/cardano/config/config.json
+      --topology /opt/cardano/config/topology.json
+      --database-path /opt/cardano/db
+      --socket-path /ipc/node.socket
+      --host-addr 0.0.0.0
+      --port 3001
+    restart: unless-stopped
+<<<<<<< HEAD
+=======
+    mem_limit: 14g 
+    memswap_limit: 28g 
+    cpus: "3.5"
+    healthcheck:
+      test: ["CMD", "test", "-S", "/ipc/node.socket"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+>>>>>>> 32c4f25 (Mejoras en gestion contenedor sync/production. Mejoras en limitación de acceso a recursos. Añadir Ognios.)
+
+  cardano-wallet:
+    image: cardanofoundation/cardano-wallet:latest
+    container_name: cardano-wallet-testnet
+<<<<<<< HEAD
+    depends_on:
+      - cardano-node
+=======
+    profiles:
+      - production
+    depends_on:
+      cardano-node:
+        condition: service_healthy
+>>>>>>> 32c4f25 (Mejoras en gestion contenedor sync/production. Mejoras en limitación de acceso a recursos. Añadir Ognios.)
+    volumes:
+      - node-ipc:/ipc
+      - wallet-data-testnet:/wallet-db
+      - cardano-config:/opt/cardano/config:ro
+    ports:
+      - 8091:8090
+    command: >
+      serve
+      --testnet /opt/cardano/config/byron-genesis.json
+      --node-socket /ipc/node.socket
+      --database /wallet-db
+      --sync-tolerance 300s
+      --listen-address 0.0.0.0
+      --port 8090
+    restart: unless-stopped
+<<<<<<< HEAD
+=======
+    mem_limit: 3g
+    memswap_limit: 4g
+    cpus: "1"
+
+  ogmios:
+    image: cardanosolutions/ogmios:v6.8.0
+    container_name: ogmios-testnet
+    profiles:
+      - production
+    depends_on:
+      cardano-node:
+        condition: service_healthy
+    volumes:
+      - node-ipc:/ipc
+      - cardano-config:/opt/cardano/config:ro
+    ports:
+      - 1337:1337
+    command: >
+      --node-socket /ipc/node.socket
+      --node-config /opt/cardano/config/config.json
+      --host 0.0.0.0
+      --port 1337
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 1g
+    cpus: "0.5"
+>>>>>>> 32c4f25 (Mejoras en gestion contenedor sync/production. Mejoras en limitación de acceso a recursos. Añadir Ognios.)
+
+volumes:
+  node-ipc:
+  db-testnet:
+  wallet-data-testnet:
+  cardano-config:

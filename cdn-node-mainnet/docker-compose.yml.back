@@ -1,0 +1,59 @@
+services:
+  cardano-node:
+    build: .
+    container_name: cardano-node-mainnet
+    environment:
+      - CARDANO_NODE_SOCKET_PATH=/ipc/node.socket
+    volumes:
+      - node-ipc:/ipc
+      - db-mainnet:/opt/cardano/db-mainnet
+      - cardano-config:/opt/cardano/config
+    ports:
+      - 3001:3001
+    command: >
+      run
+      --config /opt/cardano/config/config.json
+      --topology /opt/cardano/config/topology.json
+      --database-path /opt/cardano/db-mainnet
+      --socket-path /ipc/node.socket
+      --host-addr 0.0.0.0
+      --port 3001
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 12g
+    restart: unless-stopped
+
+  cardano-wallet:
+    image: cardanofoundation/cardano-wallet:latest
+    container_name: cardano-wallet-mainnet
+    depends_on:
+      - cardano-node
+    environment:
+      - CARDANO_NODE_SOCKET_PATH=/ipc/node.socket
+    volumes:
+      - node-ipc:/ipc
+      - wallet-data:/wallet-db
+      - cardano-config:/opt/cardano/config:ro
+    ports:
+      - 8090:8090
+    command: >
+      serve
+      --mainnet
+      --node-socket /ipc/node.socket
+      --database /wallet-db
+      --listen-address 0.0.0.0
+      --port 8090
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 2g
+    restart: unless-stopped
+
+volumes:
+  node-ipc:
+  db-mainnet:
+  wallet-data:
+  cardano-config:
